@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GAME FIX</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #020617;
+            color: #f1f5f9;
+            overflow-x: hidden;
+        }
+
+        html[dir="rtl"] body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
+
+        .app-container { min-height: 100vh; position: relative; }
+
+        .animated-bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+        .bg-blob { position: absolute; border-radius: 50%; filter: blur(100px); mix-blend-mode: screen; animation: pulse-anim 4s ease-in-out infinite; }
+        .bg-blob-1 { top: 0; left: 25%; width: 384px; height: 384px; background: rgba(34, 211, 238, 0.2); }
+        .bg-blob-2 { top: 33%; right: 25%; width: 384px; height: 384px; background: rgba(168, 85, 247, 0.2); animation-delay: 1s; animation-duration: 5s; }
+        .bg-blob-3 { bottom: 25%; left: 50%; width: 384px; height: 384px; background: rgba(59, 130, 246, 0.2); animation-delay: 2s; animation-duration: 6s; }
+        @keyframes pulse-anim { 0%, 100% { opacity: 0.6; transform: scale(1); } 50% { opacity: 0.8; transform: scale(1.1); } }
+
+        .page { display: none; position: relative; z-index: 10; }
+        .page.active { display: flex; }
+
+        /* HOME */
+        .home-page { flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 24px; text-align: center; }
+        .home-icon { width: 80px; height: 80px; margin-bottom: 24px; filter: drop-shadow(0 0 15px rgba(34, 211, 238, 0.5)); }
+        .home-title { font-size: 5rem; font-weight: 900; font-family: 'Orbitron', sans-serif; background: linear-gradient(to right, #22d3ee, #a855f7, #22d3ee); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 24px; }
+        .home-subtitle { font-size: 1.5rem; color: #d1d5db; margin-bottom: 48px; max-width: 672px; }
+        .home-card { background: rgba(30, 41, 59, 0.5); padding: 32px; border-radius: 16px; border: 1px solid rgba(34, 211, 238, 0.3); backdrop-filter: blur(12px); box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); width: 100%; max-width: 440px; }
+        .language-select-container { display: flex; align-items: center; gap: 12px; width: 100%; margin-bottom: 24px; }
+        .language-select { width: 100%; background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 16px; color: white; font-weight: 500; font-size: 16px; cursor: pointer; outline: none; transition: all 0.3s; }
+        .language-select:focus { border-color: #22d3ee; box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.2); }
+        .btn-next { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 16px 32px; background: linear-gradient(to right, #06b6d4, #a855f7); border: none; border-radius: 12px; font-weight: 700; font-size: 18px; color: white; cursor: pointer; transition: transform 0.3s; box-shadow: 0 0 20px rgba(34, 211, 238, 0.4); }
+        .btn-next:hover { transform: scale(1.02); }
+
+        /* GAMES PAGE */
+        .games-page { flex-direction: column; min-height: 100vh; }
+        .games-header { background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(24px); border-bottom: 1px solid rgba(34, 211, 238, 0.2); padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 20; }
+        .btn-back { display: flex; align-items: center; gap: 8px; background: rgba(34,211,238,0.12); border: 1.5px solid rgba(34,211,238,0.5); color: #22d3ee; font-size: 15px; font-weight: 700; cursor: pointer; transition: all 0.3s; padding: 9px 18px; border-radius: 10px; letter-spacing: 0.3px; box-shadow: 0 0 10px rgba(34,211,238,0.15); }
+        html[dir="rtl"] .btn-back { flex-direction: row-reverse; }
+        .btn-back:hover { background: rgba(34,211,238,0.25); border-color: #22d3ee; box-shadow: 0 0 20px rgba(34,211,238,0.4); transform: translateX(-2px); }
+        html[dir="rtl"] .btn-back:hover { transform: translateX(2px); }
+        .search-container { position: relative; width: 100%; max-width: 384px; }
+        .search-icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: #22d3ee; }
+        html[dir="rtl"] .search-icon { left: auto; right: 16px; }
+        .search-input { width: 100%; padding: 12px 16px 12px 48px; background: rgba(30, 41, 59, 0.8); border: 1px solid rgba(34, 211, 238, 0.3); border-radius: 12px; color: #f1f5f9; font-size: 16px; outline: none; transition: all 0.3s; }
+        html[dir="rtl"] .search-input { padding: 12px 48px 12px 16px; }
+        .search-input:focus { border-color: #22d3ee; box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.2); }
+        .search-input::placeholder { color: #6b7280; }
+        .games-grid-container { flex: 1; overflow-y: auto; padding: 32px; }
+        .games-grid { max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 32px; }
+        .game-card { display: flex; flex-direction: column; background: rgba(30, 41, 59, 0.4); border: 1px solid rgba(71, 85, 105, 0.5); border-radius: 16px; overflow: hidden; cursor: pointer; transition: all 0.3s; text-align: left; }
+        .game-card:hover { border-color: rgba(34, 211, 238, 0.5); box-shadow: 0 0 30px rgba(34, 211, 238, 0.15); transform: translateY(-4px); }
+        .game-card-image { width: 100%; height: 192px; position: relative; overflow: hidden; }
+        .game-card-image::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, #0f172a, transparent); opacity: 0.6; z-index: 1; }
+        .game-card-image img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; }
+        .game-card:hover .game-card-image img { transform: scale(1.1); }
+        .game-card-content { padding: 20px; position: relative; z-index: 2; margin-top: -32px; }
+        .game-card-title { font-size: 20px; font-weight: 700; font-family: 'Orbitron', sans-serif; color: #f1f5f9; transition: color 0.3s; }
+        .game-card:hover .game-card-title { color: #22d3ee; }
+        .game-card-subtitle { font-size: 14px; color: #9ca3af; margin-top: 4px; }
+
+        /* DETAILS PAGE */
+        .details-page { flex-direction: column; min-height: 100vh; }
+        .details-header { background: linear-gradient(to right, rgba(15,23,42,0.95), rgba(30,41,59,0.95)); backdrop-filter: blur(24px); border-bottom: 1px solid rgba(34,211,238,0.2); padding: 24px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.3); position: sticky; top: 0; z-index: 20; }
+        .details-header-content { max-width: 1152px; margin: 0 auto; }
+        .details-title { font-size: 2.25rem; font-weight: 700; font-family: 'Orbitron', sans-serif; background: linear-gradient(to right, #22d3ee, #a855f7, #22d3ee); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 8px; }
+        .details-subtitle { font-size: 18px; color: #9ca3af; }
+        .tabs-container { background: rgba(15,23,42,0.6); backdrop-filter: blur(8px); border-bottom: 1px solid rgba(71,85,105,0.5); padding: 0 24px; z-index: 10; }
+        .tabs { max-width: 1152px; margin: 0 auto; display: flex; gap: 4px; overflow-x: auto; }
+        .tabs::-webkit-scrollbar { display: none; }
+        .tab { display: flex; align-items: center; gap: 8px; padding: 16px 24px; background: none; border: none; font-weight: 500; font-size: 16px; color: #9ca3af; cursor: pointer; position: relative; white-space: nowrap; transition: color 0.3s; }
+        .tab:hover { color: #e5e7eb; }
+        .tab.active { color: #22d3ee; }
+        .tab.active::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px; background: linear-gradient(to right, #22d3ee, #a855f7); box-shadow: 0 0 10px rgba(34,211,238,0.8); }
+        .details-content { flex: 1; overflow-y: auto; padding: 24px; }
+        .details-content-inner { max-width: 1280px; margin: 0 auto; padding-bottom: 80px; }
+        .tab-content { display: none; animation: fadeIn 0.4s ease-out; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .section-header { display: flex; align-items: center; gap: 8px; margin-bottom: 32px; }
+        .section-title { font-size: 1.875rem; font-weight: 700; color: #f1f5f9; }
+        .problem-card, .config-card, .fps-card { margin-bottom: 24px; background: linear-gradient(to bottom right, rgba(30,41,59,0.6), rgba(15,23,42,0.6)); backdrop-filter: blur(8px); border: 1px solid rgba(71,85,105,0.5); border-radius: 16px; padding: 32px; transition: all 0.3s; }
+        .problem-card:hover { border-color: rgba(34,211,238,0.4); box-shadow: 0 20px 25px -5px rgba(34,211,238,0.05); }
+        .card-content { display: flex; gap: 20px; align-items: start; }
+        html[dir="rtl"] .card-content { flex-direction: row-reverse; }
+        .card-icon { flex-shrink: 0; width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-top: 4px; }
+        .icon-red { background: rgba(239,68,68,0.2); border: 1px solid rgba(239,68,68,0.3); }
+        .icon-yellow { background: rgba(234,179,8,0.2); border: 1px solid rgba(234,179,8,0.3); }
+        .icon-blue { background: rgba(59,130,246,0.2); border: 1px solid rgba(59,130,246,0.3); }
+        .icon-purple { background: rgba(168,85,247,0.2); border: 1px solid rgba(168,85,247,0.3); }
+        .card-text { flex: 1; }
+        .card-title { font-size: 20px; font-weight: 600; margin-bottom: 16px; }
+        .solution-box { display: flex; gap: 12px; background: rgba(2,6,23,0.4); padding: 20px; border-radius: 12px; border: 1px solid #1e293b; }
+        html[dir="rtl"] .solution-box { flex-direction: row-reverse; }
+        .solution-icon { flex-shrink: 0; color: #4ade80; margin-top: 2px; }
+        .solution-text { color: #e5e7eb; line-height: 1.75; font-size: 18px; }
+        .config-card { border-color: rgba(234,179,8,0.3); }
+        .config-card:hover { border-color: rgba(234,179,8,0.6); }
+        .config-card.blue-card { border-color: rgba(59,130,246,0.3); }
+        .config-card.blue-card:hover { border-color: rgba(59,130,246,0.6); }
+        .config-card.purple-card { border-color: rgba(168,85,247,0.3); }
+        .config-card.purple-card:hover { border-color: rgba(168,85,247,0.6); }
+        .config-icon { width: 56px; height: 56px; }
+        .fps-card { background: linear-gradient(to bottom right, rgba(234,179,8,0.2), rgba(249,115,22,0.2)); border-color: rgba(234,179,8,0.4); }
+        .fps-card:hover { transform: translateY(-4px); box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); }
+        .fps-card.blue-fps { background: linear-gradient(to bottom right, rgba(59,130,246,0.2), rgba(34,211,238,0.2)); border-color: rgba(59,130,246,0.4); }
+        .fps-card.purple-fps { background: linear-gradient(to bottom right, rgba(168,85,247,0.2), rgba(236,72,153,0.2)); border-color: rgba(168,85,247,0.4); }
+        .fps-icon-box { width: 48px; height: 48px; background: rgba(15,23,42,0.5); border: 1px solid rgba(255,255,255,0.1); }
+        .fps-title { color: white; text-shadow: 0 2px 4px rgba(0,0,0,0.3); }
+        .fps-text { color: #f1f5f9; font-weight: 500; background: rgba(0,0,0,0.3); padding: 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05); }
+
+        /* FOOTER */
+        .site-footer { background: rgba(10,15,30,0.95); border-top: 1px solid rgba(34,211,238,0.2); padding: 40px 24px 24px; position: relative; z-index: 10; margin-top: auto; }
+        .footer-inner { max-width: 1152px; margin: 0 auto; }
+        .footer-top { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 40px; margin-bottom: 32px; }
+        .footer-brand h3 { font-family: 'Orbitron', sans-serif; font-size: 1.5rem; background: linear-gradient(to right, #22d3ee, #a855f7); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 10px; }
+        .footer-brand p { color: #94a3b8; font-size: 14px; line-height: 1.7; }
+        .footer-links h4 { color: #22d3ee; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px; }
+        .footer-links ul { list-style: none; }
+        .footer-links ul li { margin-bottom: 10px; }
+        .footer-links ul li a { color: #94a3b8; text-decoration: none; font-size: 14px; transition: color 0.3s; cursor: pointer; }
+        .footer-links ul li a:hover { color: #22d3ee; }
+        .footer-bottom { border-top: 1px solid rgba(255,255,255,0.05); padding-top: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+        .footer-copy { color: #64748b; font-size: 13px; }
+        .footer-lang { display: flex; gap: 8px; }
+        .footer-lang button { background: rgba(30,41,59,0.6); border: 1px solid rgba(34,211,238,0.2); color: #94a3b8; padding: 4px 12px; border-radius: 6px; font-size: 12px; cursor: pointer; transition: all 0.3s; }
+        .footer-lang button:hover, .footer-lang button.active-lang { border-color: #22d3ee; color: #22d3ee; background: rgba(34,211,238,0.1); }
+
+        /* HEADER NAV LINKS (About / Contact / Privacy) */
+        .header-nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .header-nav-link { display: flex; align-items: center; gap: 6px; background: rgba(30,41,59,0.6); border: 1px solid rgba(71,85,105,0.5); color: #94a3b8; font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.3s; padding: 7px 14px; border-radius: 8px; white-space: nowrap; }
+        .header-nav-link:hover { color: #22d3ee; border-color: rgba(34,211,238,0.5); background: rgba(34,211,238,0.08); }
+        .header-nav-link svg { flex-shrink: 0; }
+        .lang-notice { display:none; background: rgba(234,179,8,0.12); border:1px solid rgba(234,179,8,0.35); border-radius:10px; padding:10px 18px; color:#fde047; font-size:14px; margin-bottom:16px; }
+
+        /* MODAL PAGES (About, Contact, Privacy) */
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(2,6,23,0.85); backdrop-filter: blur(8px); z-index: 100; align-items: center; justify-content: center; padding: 20px; }
+        .modal-overlay.active { display: flex; }
+        .modal-box { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); border: 1px solid rgba(34,211,238,0.3); border-radius: 20px; padding: 40px; max-width: 700px; width: 100%; max-height: 85vh; overflow-y: auto; position: relative; box-shadow: 0 25px 60px rgba(0,0,0,0.7), 0 0 40px rgba(34,211,238,0.1); }
+        .modal-close { position: absolute; top: 20px; right: 20px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #9ca3af; width: 36px; height: 36px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.3s; }
+        html[dir="rtl"] .modal-close { right: auto; left: 20px; }
+        .modal-close:hover { color: white; border-color: #22d3ee; }
+        .modal-title { font-family: 'Orbitron', sans-serif; font-size: 1.75rem; background: linear-gradient(to right, #22d3ee, #a855f7); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 8px; padding-right: 40px; }
+        html[dir="rtl"] .modal-title { padding-right: 0; padding-left: 40px; }
+        .modal-divider { height: 1px; background: linear-gradient(to right, #22d3ee, transparent); margin-bottom: 28px; }
+        .modal-section { margin-bottom: 24px; }
+        .modal-section h4 { color: #22d3ee; font-size: 16px; font-weight: 600; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+        html[dir="rtl"] .modal-section h4 { flex-direction: row-reverse; }
+        .modal-section p { color: #94a3b8; line-height: 1.8; font-size: 15px; }
+        .contact-form-group { margin-bottom: 18px; }
+        .contact-label { display: block; color: #94a3b8; font-size: 14px; margin-bottom: 8px; }
+        .contact-input, .contact-textarea { width: 100%; background: rgba(15,23,42,0.8); border: 1px solid rgba(71,85,105,0.5); border-radius: 10px; padding: 12px 16px; color: white; font-size: 15px; outline: none; transition: all 0.3s; font-family: inherit; }
+        .contact-input:focus, .contact-textarea:focus { border-color: #22d3ee; box-shadow: 0 0 0 2px rgba(34,211,238,0.15); }
+        .contact-textarea { resize: vertical; min-height: 120px; }
+        .btn-submit { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 14px 28px; background: linear-gradient(to right, #06b6d4, #a855f7); border: none; border-radius: 10px; font-weight: 700; font-size: 16px; color: white; cursor: pointer; transition: transform 0.3s; margin-top: 8px; }
+        .btn-submit:hover { transform: scale(1.02); }
+        .success-msg { display: none; background: rgba(74,222,128,0.15); border: 1px solid rgba(74,222,128,0.3); border-radius: 10px; padding: 14px 18px; color: #4ade80; font-size: 15px; margin-top: 12px; }
+
+        /* SCROLLBARS */
+        .games-grid-container::-webkit-scrollbar, .details-content::-webkit-scrollbar, .modal-box::-webkit-scrollbar { width: 8px; }
+        .games-grid-container::-webkit-scrollbar-track, .details-content::-webkit-scrollbar-track, .modal-box::-webkit-scrollbar-track { background: rgba(15,23,42,0.5); }
+        .games-grid-container::-webkit-scrollbar-thumb, .details-content::-webkit-scrollbar-thumb, .modal-box::-webkit-scrollbar-thumb { background: rgba(34,211,238,0.4); border-radius: 10px; }
+        .games-grid-container::-webkit-scrollbar-thumb:hover, .details-content::-webkit-scrollbar-thumb:hover, .modal-box::-webkit-scrollbar-thumb:hover { background: rgba(34,211,238,0.7); }
+
+        .icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+        .icon-large { width: 24px; height: 24px; }
+        .icon-xlarge { width: 28px; height: 28px; }
+
+        @media (max-width: 768px) {
+            .home-title { font-size: 3rem; }
+            .home-subtitle { font-size: 1.125rem; }
+            .games-header { flex-direction: column; }
+            .search-container { max-width: 100%; }
+            .games-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; }
+            .details-title { font-size: 1.5rem; }
+            .footer-top { grid-template-columns: 1fr; gap: 28px; }
+            .footer-bottom { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="animated-bg">
+        <div class="bg-blob bg-blob-1"></div>
+        <div class="bg-blob bg-blob-2"></div>
+        <div class="bg-blob bg-blob-3"></div>
+    </div>
+
+    <!-- PAGE 1: ACCUEIL -->
+    <div id="homePage" class="page home-page active">
+        <svg class="home-icon icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+            <polyline points="3.29 7 12 12 20.71 7"/>
+            <line x1="12" y1="22" x2="12" y2="12"/>
+        </svg>
+        <h1 class="home-title">GAME FIX</h1>
+        <p class="home-subtitle" id="homeSubtitle">Bienvenue sur la plus grande base de données d'optimisation et de résolution de problèmes pour vos jeux.</p>
+        <div class="home-card">
+            <div class="language-select-container">
+                <svg class="icon icon-large" viewBox="0 0 24 24" fill="none" stroke="#22d3ee">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="2" y1="12" x2="22" y2="12"/>
+                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                </svg>
+                <select id="languageSelect" class="language-select" onchange="changeLanguage(this.value)">
+                    <option value="fr">🇫🇷 Français</option>
+                    <option value="en">🇬🇧 English</option>
+                    <option value="ar">🇸🇦 العربية</option>
+                </select>
+            </div>
+            <button class="btn-next" onclick="showPage('games')">
+                <span id="btnNextText">Suivant</span>
+                <svg id="btnNextIcon" class="icon icon-large" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <polyline points="9 18 15 12 9 6"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- PAGE 2: JEUX -->
+    <div id="gamesPage" class="page games-page">
+        <div class="games-header">
+            <button class="btn-back" onclick="showPage('home')">
+                <svg class="icon icon-large" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <line x1="19" y1="12" x2="5" y2="12"/>
+                    <polyline points="12 19 5 12 12 5"/>
+                </svg>
+                <span id="backText">Retour</span>
+            </button>
+            <div class="search-container">
+                <svg class="search-icon icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <circle cx="11" cy="11" r="8"/>
+                    <path d="m21 21-4.35-4.35"/>
+                </svg>
+                <input type="text" id="searchInput" class="search-input" oninput="filterGames()">
+            </div>
+            <div class="header-nav">
+                <button class="header-nav-link" onclick="openModal('about')">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                    <span id="hAbout">À propos</span>
+                </button>
+                <button class="header-nav-link" onclick="openModal('contact')">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.47 2 2 0 0 1 3.58 1h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 6 6l.72-.72a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 21.17 16a2 2 0 0 1-.25.92z"/></svg>
+                    <span id="hContact">Contact</span>
+                </button>
+                <button class="header-nav-link" onclick="openModal('privacy')">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    <span id="hPrivacy">Confidentialité</span>
+                </button>
+            </div>
+        </div>
+        <div class="games-grid-container">
+            <div id="gamesGrid" class="games-grid"></div>
+        </div>
+        <footer class="site-footer">
+            <div class="footer-inner">
+                <div class="footer-top">
+                    <div class="footer-brand">
+                        <h3>GAME FIX</h3>
+                        <p id="footerDesc">La plus grande base de données d'optimisation pour vos jeux. Résolutions, configurations et boosts FPS.</p>
+                    </div>
+                    <div class="footer-links">
+                        <h4 id="footerLinksTitle">Navigation</h4>
+                        <ul>
+                            <li><a onclick="openModal('about')" id="footerAbout">À propos</a></li>
+                            <li><a onclick="openModal('contact')" id="footerContact">Contact</a></li>
+                            <li><a onclick="openModal('privacy')" id="footerPrivacy">Politique de confidentialité</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-links">
+                        <h4 id="footerSupportTitle">Support</h4>
+                        <ul>
+                            <li><a onclick="openModal('contact')" id="footerHelp">Aide & FAQ</a></li>
+                            <li><a onclick="openModal('contact')" id="footerReport">Signaler un problème</a></li>
+                            <li><a onclick="openModal('contact')" id="footerSuggest">Suggérer un jeu</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="footer-bottom">
+                    <p class="footer-copy" id="footerCopy">© 2025 GAME FIX. Tous droits réservés.</p>
+                    <div class="footer-lang">
+                        <button onclick="changeLanguage('fr')" id="flFr" class="active-lang">FR</button>
+                        <button onclick="changeLanguage('en')" id="flEn">EN</button>
+                        <button onclick="changeLanguage('ar')" id="flAr">AR</button>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- PAGE 3: DÉTAILS -->
+    <div id="detailsPage" class="page details-page">
+        <div class="details-header">
+            <div class="details-header-content">
+                <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:12px;">
+                    <button class="btn-back" onclick="showPage('games')">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <line x1="19" y1="12" x2="5" y2="12"/>
+                            <polyline points="12 19 5 12 12 5"/>
+                        </svg>
+                        <span id="backGamesText">Retour aux jeux</span>
+                    </button>
+                    <div class="header-nav">
+                        <button class="header-nav-link" onclick="openModal('about')">
+                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                            <span id="dAbout">À propos</span>
+                        </button>
+                        <button class="header-nav-link" onclick="openModal('contact')">
+                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.47 2 2 0 0 1 3.58 1h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 6 6l.72-.72a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 21.17 16a2 2 0 0 1-.25.92z"/></svg>
+                            <span id="dContact">Contact</span>
+                        </button>
+                        <button class="header-nav-link" onclick="openModal('privacy')">
+                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                            <span id="dPrivacy">Confidentialité</span>
+                        </button>
+                    </div>
+                </div>
+                <h2 id="gameTitle" class="details-title"></h2>
+                <p id="gameSubtitle" class="details-subtitle"></p>
+            </div>
+        </div>
+        <div class="tabs-container">
+            <div class="tabs">
+                <button class="tab active" onclick="showTab('problems', event)" id="tabProblems">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="12" y1="8" x2="12" y2="12"/>
+                        <line x1="12" y1="16" x2="12.01" y2="16"/>
+                    </svg>
+                    <span id="tabProblemsText">Problèmes</span>
+                </button>
+                <button class="tab" onclick="showTab('configs', event)" id="tabConfigs">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+                        <line x1="8" y1="21" x2="16" y2="21"/>
+                        <line x1="12" y1="17" x2="12" y2="21"/>
+                    </svg>
+                    <span id="tabConfigsText">Configurations</span>
+                </button>
+                <button class="tab" onclick="showTab('fps', event)" id="tabFps">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                    </svg>
+                    <span id="tabFpsText">Boost FPS</span>
+                </button>
+            </div>
+        </div>
+        <div class="details-content">
+            <div class="details-content-inner">
+                <div id="langNotice" class="lang-notice"></div>
+                <div id="problemsTab" class="tab-content active"></div>
+                <div id="configsTab" class="tab-content"></div>
+                <div id="fpsTab" class="tab-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALS -->
+    <div id="modalAbout" class="modal-overlay" onclick="closeModalOutside(event,'modalAbout')">
+        <div class="modal-box">
+            <button class="modal-close" onclick="closeModal('modalAbout')">✕</button>
+            <h2 class="modal-title" id="aboutTitle">À propos de GAME FIX</h2>
+            <div class="modal-divider"></div>
+            <div class="modal-section">
+                <h4>
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    <span id="aboutMissionTitle">Notre mission</span>
+                </h4>
+                <p id="aboutMissionText">GAME FIX est une base de données gratuite dédiée à l'optimisation et à la résolution de problèmes pour les jeux vidéo PC. Nous aidons les joueurs à profiter de leurs jeux sans se soucier des problèmes techniques.</p>
+            </div>
+            <div class="modal-section">
+                <h4>
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    <span id="aboutTeamTitle">Notre équipe</span>
+                </h4>
+                <p id="aboutTeamText">Une communauté passionnée de joueurs et de techniciens qui testent, vérifient et publient des solutions éprouvées pour les problèmes les plus courants rencontrés dans les jeux populaires.</p>
+            </div>
+            <div class="modal-section">
+                <h4>
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                    <span id="aboutUpdateTitle">Mises à jour</span>
+                </h4>
+                <p id="aboutUpdateText">Notre base de données est régulièrement mise à jour pour suivre les nouvelles versions des jeux, les correctifs officiels et les nouvelles solutions découvertes par la communauté.</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalContact" class="modal-overlay" onclick="closeModalOutside(event,'modalContact')">
+        <div class="modal-box">
+            <button class="modal-close" onclick="closeModal('modalContact')">✕</button>
+            <h2 class="modal-title" id="contactTitle">Nous contacter</h2>
+            <div class="modal-divider"></div>
+            <div class="modal-section">
+                <p id="contactIntro" style="color:#94a3b8;margin-bottom:20px;font-size:15px;">Vous avez une suggestion, signalé un bug ou souhaitez nous proposer un jeu ? Remplissez le formulaire ci-dessous.</p>
+            </div>
+            <div class="contact-form-group">
+                <label class="contact-label" id="contactNameLabel">Votre nom</label>
+                <input type="text" class="contact-input" id="contactName">
+            </div>
+            <div class="contact-form-group">
+                <label class="contact-label" id="contactEmailLabel">Adresse e-mail</label>
+                <input type="email" class="contact-input" id="contactEmail">
+            </div>
+            <div class="contact-form-group">
+                <label class="contact-label" id="contactSubjectLabel">Sujet</label>
+                <select class="contact-input" id="contactSubject">
+                    <option id="cOpt1">Signaler un bug</option>
+                    <option id="cOpt2">Suggérer un jeu</option>
+                    <option id="cOpt3">Correction d'information</option>
+                    <option id="cOpt4">Autre</option>
+                </select>
+            </div>
+            <div class="contact-form-group">
+                <label class="contact-label" id="contactMsgLabel">Message</label>
+                <textarea class="contact-textarea" id="contactMessage"></textarea>
+            </div>
+            <button class="btn-submit" onclick="submitContact()">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                <span id="contactSendBtn">Envoyer</span>
+            </button>
+            <div class="success-msg" id="successMsg"></div>
+        </div>
+    </div>
+
+    <div id="modalPrivacy" class="modal-overlay" onclick="closeModalOutside(event,'modalPrivacy')">
+        <div class="modal-box">
+            <button class="modal-close" onclick="closeModal('modalPrivacy')">✕</button>
+            <h2 class="modal-title" id="privacyTitle">Politique de confidentialité</h2>
+            <div class="modal-divider"></div>
+            <div class="modal-section">
+                <h4><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span id="privDataTitle">Données collectées</span></h4>
+                <p id="privDataText">GAME FIX ne collecte aucune donnée personnelle sans votre consentement. Les données du formulaire de contact sont utilisées uniquement pour répondre à votre demande et ne sont jamais partagées avec des tiers.</p>
+            </div>
+            <div class="modal-section">
+                <h4><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span id="privCookiesTitle">Cookies</span></h4>
+                <p id="privCookiesText">Ce site utilise uniquement des cookies techniques nécessaires au fonctionnement (langue choisie, session). Aucun cookie de suivi publicitaire n'est utilisé.</p>
+            </div>
+            <div class="modal-section">
+                <h4><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span id="privSecTitle">Sécurité</span></h4>
+                <p id="privSecText">Toutes les communications avec nos serveurs sont chiffrées (HTTPS). Nous prenons la sécurité de vos données très au sérieux et mettons à jour régulièrement nos systèmes de protection.</p>
+            </div>
+            <div class="modal-section">
+                <h4><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span id="privRightsTitle">Vos droits</span></h4>
+                <p id="privRightsText">Conformément au RGPD, vous avez le droit d'accès, de rectification et de suppression de vos données. Contactez-nous via le formulaire de contact pour exercer ces droits.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+//  TRANSLATIONS
+// ─────────────────────────────────────────────
+const i18n = {
+    fr: {
+        homeSubtitle: "Bienvenue sur la plus grande base de données d'optimisation et de résolution de problèmes pour vos jeux.",
+        btnNext: "Suivant",
+        btnNextDir: "ltr",
+        backText: "Retour",
+        backGamesText: "Retour aux jeux",
+        searchPlaceholder: "Rechercher un jeu...",
+        tabProblems: "Problèmes",
+        tabConfigs: "Configurations",
+        tabFps: "Boost FPS",
+        sectionProblems: "Problèmes connus & Solutions",
+        sectionConfigs: "Configurations recommandées",
+        sectionFps: "Comment augmenter les FPS",
+        cfgLow: "Bas (Low)", cfgMid: "Moyen (Mid)", cfgHigh: "Élevé (High)",
+        fpsLow: "PC Bas", fpsMid: "PC Moyen", fpsHigh: "PC Élevé",
+        footerDesc: "La plus grande base de données d'optimisation pour vos jeux. Résolutions, configurations et boosts FPS.",
+        footerLinksTitle: "Navigation",
+        footerAbout: "À propos",
+        footerContact: "Contact",
+        footerPrivacy: "Politique de confidentialité",
+        footerSupportTitle: "Support",
+        footerHelp: "Aide & FAQ",
+        footerReport: "Signaler un problème",
+        footerSuggest: "Suggérer un jeu",
+        footerCopy: "© 2025 GAME FIX. Tous droits réservés.",
+        hAbout: "À propos", hContact: "Contact", hPrivacy: "Confidentialité",
+        dAbout: "À propos", dContact: "Contact", dPrivacy: "Confidentialité",
+        langNotice: "",
+        aboutMissionTitle: "Notre mission",
+        aboutMissionText: "GAME FIX est une base de données gratuite dédiée à l'optimisation et à la résolution de problèmes pour les jeux vidéo PC. Nous aidons les joueurs à profiter de leurs jeux sans se soucier des problèmes techniques.",
+        aboutTeamTitle: "Notre équipe",
+        aboutTeamText: "Une communauté passionnée de joueurs et de techniciens qui testent, vérifient et publient des solutions éprouvées pour les problèmes les plus courants rencontrés dans les jeux populaires.",
+        aboutUpdateTitle: "Mises à jour",
+        aboutUpdateText: "Notre base de données est régulièrement mise à jour pour suivre les nouvelles versions des jeux, les correctifs officiels et les nouvelles solutions découvertes par la communauté.",
+        contactTitle: "Nous contacter",
+        contactIntro: "Vous avez une suggestion, signalé un bug ou souhaitez nous proposer un jeu ? Remplissez le formulaire ci-dessous.",
+        contactNameLabel: "Votre nom",
+        contactEmailLabel: "Adresse e-mail",
+        contactSubjectLabel: "Sujet",
+        cOpt1: "Signaler un bug", cOpt2: "Suggérer un jeu", cOpt3: "Correction d'information", cOpt4: "Autre",
+        contactMsgLabel: "Message",
+        contactSendBtn: "Envoyer",
+        successMsg: "✅ Message envoyé avec succès ! Merci pour votre retour.",
+        privacyTitle: "Politique de confidentialité",
+        privDataTitle: "Données collectées",
+        privDataText: "GAME FIX ne collecte aucune donnée personnelle sans votre consentement. Les données du formulaire de contact sont utilisées uniquement pour répondre à votre demande et ne sont jamais partagées avec des tiers.",
+        privCookiesTitle: "Cookies",
+        privCookiesText: "Ce site utilise uniquement des cookies techniques nécessaires au fonctionnement (langue choisie, session). Aucun cookie de suivi publicitaire n'est utilisé.",
+        privSecTitle: "Sécurité",
+        privSecText: "Toutes les communications avec nos serveurs sont chiffrées (HTTPS). Nous prenons la sécurité de vos données très au sérieux et mettons à jour régulièrement nos systèmes de protection.",
+        privRightsTitle: "Vos droits",
+        privRightsText: "Conformément au RGPD, vous avez le droit d'accès, de rectification et de suppression de vos données. Contactez-nous via le formulaire de contact pour exercer ces droits.",
+        dir: "ltr"
+    },
+    en: {
+        homeSubtitle: "Welcome to the largest database for game optimization and troubleshooting.",
+        btnNext: "Next",
+        backText: "Back",
+        backGamesText: "Back to games",
+        searchPlaceholder: "Search a game...",
+        tabProblems: "Problems",
+        tabConfigs: "Configurations",
+        tabFps: "FPS Boost",
+        sectionProblems: "Known Issues & Solutions",
+        sectionConfigs: "Recommended Configurations",
+        sectionFps: "How to Boost FPS",
+        cfgLow: "Low", cfgMid: "Medium", cfgHigh: "High",
+        fpsLow: "Low PC", fpsMid: "Mid PC", fpsHigh: "High PC",
+        footerDesc: "The largest game optimization database. Fixes, configurations and FPS boosts.",
+        footerLinksTitle: "Navigation",
+        footerAbout: "About",
+        footerContact: "Contact",
+        footerPrivacy: "Privacy Policy",
+        footerSupportTitle: "Support",
+        footerHelp: "Help & FAQ",
+        footerReport: "Report an issue",
+        footerSuggest: "Suggest a game",
+        footerCopy: "© 2025 GAME FIX. All rights reserved.",
+        hAbout: "About", hContact: "Contact", hPrivacy: "Privacy",
+        dAbout: "About", dContact: "Contact", dPrivacy: "Privacy",
+        langNotice: "⚠️ Game content is currently only available in French.",
+        aboutMissionTitle: "Our mission",
+        aboutMissionText: "GAME FIX is a free database dedicated to optimization and troubleshooting for PC games. We help players enjoy their games without worrying about technical issues.",
+        aboutTeamTitle: "Our team",
+        aboutTeamText: "A passionate community of gamers and technicians who test, verify and publish proven solutions for the most common issues encountered in popular games.",
+        aboutUpdateTitle: "Updates",
+        aboutUpdateText: "Our database is regularly updated to follow new game versions, official patches and new solutions discovered by the community.",
+        contactTitle: "Contact us",
+        contactIntro: "Have a suggestion, found a bug or want to recommend a game? Fill out the form below.",
+        contactNameLabel: "Your name",
+        contactEmailLabel: "Email address",
+        contactSubjectLabel: "Subject",
+        cOpt1: "Report a bug", cOpt2: "Suggest a game", cOpt3: "Information correction", cOpt4: "Other",
+        contactMsgLabel: "Message",
+        contactSendBtn: "Send",
+        successMsg: "✅ Message sent successfully! Thank you for your feedback.",
+        privacyTitle: "Privacy Policy",
+        privDataTitle: "Data collected",
+        privDataText: "GAME FIX does not collect any personal data without your consent. Contact form data is used only to respond to your request and is never shared with third parties.",
+        privCookiesTitle: "Cookies",
+        privCookiesText: "This site only uses technical cookies necessary for operation (chosen language, session). No advertising tracking cookies are used.",
+        privSecTitle: "Security",
+        privSecText: "All communications with our servers are encrypted (HTTPS). We take the security of your data very seriously and regularly update our protection systems.",
+        privRightsTitle: "Your rights",
+        privRightsText: "Under GDPR, you have the right of access, rectification and deletion of your data. Contact us via the contact form to exercise these rights.",
+        dir: "ltr"
+    },
+    ar: {
+        homeSubtitle: "مرحباً بك في أكبر قاعدة بيانات لتحسين الألعاب وحل المشكلات التقنية.",
+        btnNext: "التالي",
+        backText: "رجوع",
+        backGamesText: "العودة إلى الألعاب",
+        searchPlaceholder: "ابحث عن لعبة...",
+        tabProblems: "المشكلات",
+        tabConfigs: "الإعدادات",
+        tabFps: "تحسين FPS",
+        sectionProblems: "المشكلات المعروفة والحلول",
+        sectionConfigs: "الإعدادات الموصى بها",
+        sectionFps: "كيفية رفع معدل FPS",
+        cfgLow: "منخفض", cfgMid: "متوسط", cfgHigh: "عالي",
+        fpsLow: "جهاز ضعيف", fpsMid: "جهاز متوسط", fpsHigh: "جهاز قوي",
+        footerDesc: "أكبر قاعدة بيانات لتحسين الألعاب. إصلاحات، إعدادات ورفع معدل FPS.",
+        footerLinksTitle: "التنقل",
+        footerAbout: "من نحن",
+        footerContact: "اتصل بنا",
+        footerPrivacy: "سياسة الخصوصية",
+        footerSupportTitle: "الدعم",
+        footerHelp: "المساعدة والأسئلة الشائعة",
+        footerReport: "الإبلاغ عن مشكلة",
+        footerSuggest: "اقتراح لعبة",
+        footerCopy: "© 2025 GAME FIX. جميع الحقوق محفوظة.",
+        hAbout: "من نحن", hContact: "اتصل بنا", hPrivacy: "الخصوصية",
+        dAbout: "من نحن", dContact: "اتصل بنا", dPrivacy: "الخصوصية",
+        langNotice: "⚠️ محتوى الألعاب متاح حالياً باللغة الفرنسية فقط.",
+        aboutMissionTitle: "مهمتنا",
+        aboutMissionText: "GAME FIX هي قاعدة بيانات مجانية مخصصة لتحسين وإصلاح مشكلات ألعاب الكمبيوتر. نساعد اللاعبين على الاستمتاع بألعابهم دون القلق من المشكلات التقنية.",
+        aboutTeamTitle: "فريقنا",
+        aboutTeamText: "مجتمع متحمس من اللاعبين والتقنيين الذين يختبرون ويتحققون وينشرون حلولاً مُجرَّبة للمشكلات الأكثر شيوعاً في الألعاب الشهيرة.",
+        aboutUpdateTitle: "التحديثات",
+        aboutUpdateText: "يتم تحديث قاعدة بياناتنا باستمرار لمواكبة إصدارات الألعاب الجديدة والتصحيحات الرسمية والحلول الجديدة التي يكتشفها المجتمع.",
+        contactTitle: "اتصل بنا",
+        contactIntro: "هل لديك اقتراح، أو رصدت خطأً، أو تريد اقتراح لعبة؟ املأ النموذج أدناه.",
+        contactNameLabel: "اسمك",
+        contactEmailLabel: "البريد الإلكتروني",
+        contactSubjectLabel: "الموضوع",
+        cOpt1: "الإبلاغ عن خطأ", cOpt2: "اقتراح لعبة", cOpt3: "تصحيح معلومة", cOpt4: "أخرى",
+        contactMsgLabel: "الرسالة",
+        contactSendBtn: "إرسال",
+        successMsg: "✅ تم إرسال رسالتك بنجاح! شكراً لك.",
+        privacyTitle: "سياسة الخصوصية",
+        privDataTitle: "البيانات المجمَّعة",
+        privDataText: "لا تجمع GAME FIX أي بيانات شخصية دون موافقتك. تُستخدم بيانات نموذج الاتصال فقط للرد على طلبك ولا تُشارَك مطلقاً مع أطراف ثالثة.",
+        privCookiesTitle: "ملفات تعريف الارتباط",
+        privCookiesText: "يستخدم هذا الموقع فقط ملفات تعريف الارتباط التقنية الضرورية للتشغيل (اللغة المختارة، الجلسة). لا تُستخدم ملفات تعريف الارتباط الإعلانية.",
+        privSecTitle: "الأمان",
+        privSecText: "جميع الاتصالات مع خوادمنا مشفرة (HTTPS). نأخذ أمان بياناتك على محمل الجد ونحدث أنظمة الحماية لدينا بانتظام.",
+        privRightsTitle: "حقوقك",
+        privRightsText: "وفقاً للقانون العام لحماية البيانات (GDPR)، لديك حق الوصول والتصحيح وحذف بياناتك. تواصل معنا عبر نموذج الاتصال لممارسة هذه الحقوق.",
+        dir: "rtl"
+    }
+};
+
+let currentLang = 'fr';
+
+function changeLanguage(lang) {
+    currentLang = lang;
+    const t = i18n[lang];
+    document.documentElement.dir = t.dir;
+    document.documentElement.lang = lang;
+
+    const set = (id, text) => { const el = document.getElementById(id); if(el) el.textContent = text; };
+    set('homeSubtitle', t.homeSubtitle);
+    set('btnNextText', t.btnNext);
+    set('backText', t.backText);
+    set('backGamesText', t.backGamesText);
+    const si = document.getElementById('searchInput'); if(si) si.placeholder = t.searchPlaceholder;
+    set('tabProblemsText', t.tabProblems);
+    set('tabConfigsText', t.tabConfigs);
+    set('tabFpsText', t.tabFps);
+    set('footerDesc', t.footerDesc);
+    set('footerLinksTitle', t.footerLinksTitle);
+    set('footerAbout', t.footerAbout);
+    set('footerContact', t.footerContact);
+    set('footerPrivacy', t.footerPrivacy);
+    set('footerSupportTitle', t.footerSupportTitle);
+    set('footerHelp', t.footerHelp);
+    set('footerReport', t.footerReport);
+    set('footerSuggest', t.footerSuggest);
+    set('footerCopy', t.footerCopy);
+    set('hAbout', t.hAbout); set('hContact', t.hContact); set('hPrivacy', t.hPrivacy);
+    set('dAbout', t.dAbout); set('dContact', t.dContact); set('dPrivacy', t.dPrivacy);
+    set('aboutTitle', t.aboutTitle);
+    set('aboutMissionTitle', t.aboutMissionTitle);
+    set('aboutMissionText', t.aboutMissionText);
+    set('aboutTeamTitle', t.aboutTeamTitle);
+    set('aboutTeamText', t.aboutTeamText);
+    set('aboutUpdateTitle', t.aboutUpdateTitle);
+    set('aboutUpdateText', t.aboutUpdateText);
+    set('contactTitle', t.contactTitle);
+    set('contactIntro', t.contactIntro);
+    set('contactNameLabel', t.contactNameLabel);
+    set('contactEmailLabel', t.contactEmailLabel);
+    set('contactSubjectLabel', t.contactSubjectLabel);
+    set('cOpt1', t.cOpt1); set('cOpt2', t.cOpt2); set('cOpt3', t.cOpt3); set('cOpt4', t.cOpt4);
+    set('contactMsgLabel', t.contactMsgLabel);
+    set('contactSendBtn', t.contactSendBtn);
+    set('privacyTitle', t.privacyTitle);
+    set('privDataTitle', t.privDataTitle);
+    set('privDataText', t.privDataText);
+    set('privCookiesTitle', t.privCookiesTitle);
+    set('privCookiesText', t.privCookiesText);
+    set('privSecTitle', t.privSecTitle);
+    set('privSecText', t.privSecText);
+    set('privRightsTitle', t.privRightsTitle);
+    set('privRightsText', t.privRightsText);
+
+    // Arrow direction for RTL
+    const btnNextIcon = document.getElementById('btnNextIcon');
+    if(btnNextIcon) btnNextIcon.style.transform = t.dir === 'rtl' ? 'scaleX(-1)' : '';
+
+    // Update footer lang buttons
+    ['flFr','flEn','flAr'].forEach(id => document.getElementById(id)?.classList.remove('active-lang'));
+    const map = {fr:'flFr', en:'flEn', ar:'flAr'};
+    document.getElementById(map[lang])?.classList.add('active-lang');
+
+    // Sync dropdown on home page
+    document.getElementById('languageSelect').value = lang;
+
+    // Re-render current game if on details
+    if(selectedGame) { renderProblems(); renderConfigs(); renderFps(); }
+
+    // Show/hide lang notice
+    const notice = document.getElementById('langNotice');
+    if(notice) {
+        if(lang !== 'fr' && t.langNotice) {
+            notice.textContent = t.langNotice;
+            notice.style.display = 'block';
+        } else {
+            notice.style.display = 'none';
+        }
+    }
+}
+
+// ─────────────────────────────────────────────
+//  GAME IMAGES — real cover art from open CDNs
+// ─────────────────────────────────────────────
+const gameImages = {
+    1:  "https://gamefaqs.gamespot.com/a/box/1/5/3/1065153_front.jpg",
+    2:  "https://wallpapers.com/images/hd/roblox-pictures-kr9dxy2z296bf7b9.jpg",
+    3:  "https://cdn2.unrealengine.com/fortnite-og-social-1920x1080-a5adda66fab9.jpg",
+    4:  "https://cdn1.epicgames.com/offer/24b9b5e323bc40eea252a10cdd3b2f10/EGS_LeagueofLegends_RiotGames_S1_2560x1440-80471666c140f790f28dff68d72c384b",
+    5:  "https://wallpapers.com/images/hd/valorant-1920x1080-oyk1prl7pymr3uil.jpg",
+    6:  "https://cdn.cloudflare.steamstatic.com/steam/apps/730/capsule_616x353.jpg",
+    7:  "https://media.contentapi.ea.com/content/dam/apex-legends/images/2019/01/apex-featured-image-16x9.jpg.adapt.crop191x100.1200w.jpg",
+    8:  "https://image.api.playstation.com/vulcan/ap/rnd/202405/2921/14d8385d59e614e0e5fea8fa5e140aa96a46622d7f836a7a.jpg",
+    9:  "https://static1.srcdn.com/wordpress/wp-content/uploads/2024/09/fc-25-cover.jpg",
+    10: "https://cdn.cloudflare.steamstatic.com/steam/apps/271590/capsule_616x353.jpg",
+    11: "https://cdn.wccftech.com/wp-content/uploads/2024/07/Overwatch2-HD-scaled.jpg",
+    12: "https://cdn.cloudflare.steamstatic.com/steam/apps/252490/capsule_616x353.jpg",
+    13: "https://i.ytimg.com/vi/FzHchMklVBQ/maxresdefault.jpg",
+    14: "https://cdn.cloudflare.steamstatic.com/steam/apps/1623730/capsule_616x353.jpg",
+    15: "https://cdn.cloudflare.steamstatic.com/steam/apps/1245620/capsule_616x353.jpg",
+    16: "https://cdn.cloudflare.steamstatic.com/steam/apps/1086940/capsule_616x353.jpg",
+    17: "https://cdn.cloudflare.steamstatic.com/steam/apps/1091500/capsule_616x353.jpg",
+    18: "https://assetsio.gnwcdn.com/genshin-impact-5-8-keyart-1.jpg?width=1920&height=1920&fit=bounds&quality=70&format=jpg&auto=webp",
+    19: "https://gamerjournalist.com/wp-content/uploads/2022/12/WoW-Dragonflight.jpg?w=1024"
+};
+
+function getGameImage(id) {
+    return gameImages[id] || `https://placehold.co/600x400/1e293b/22d3ee?text=GAME`;
+}
+
+// ─────────────────────────────────────────────
+//  GAMES DATA
+// ─────────────────────────────────────────────
+const gamesData = [
+  { id:1, name:"MINECRAFT", subtitle:"Édition Java", configs:{ low:"Intel Core i3 / 4 Go RAM / Intel HD 4000", mid:"Intel Core i5 / 8 Go RAM / Nvidia GTX 1050 / SSD", high:"Intel Core i7 / 16 Go RAM / Nvidia RTX 3060 (Shaders/Ray Tracing)" }, problems:[ { title:"Crash 'Java.lang.OutOfMemoryError'", solution:"Dans le Launcher Minecraft, va dans 'Configurations', modifie ta version, clique sur 'Plus d'options'. Dans 'Arguments JVM', change -Xmx2G par -Xmx4G (pour allouer 4 Go de RAM)." }, { title:"Erreur 'OpenGL Error: 1281'", solution:"Pilotes graphiques obsolètes. Mets à jour ta carte graphique via Nvidia GeForce Experience ou AMD Adrenalin. Si ça persiste, désactive les 'VBOs' dans les paramètres vidéo." }, { title:"Erreur Serveur 'Connection refused'", solution:"Le Pare-feu Windows bloque Java. Cherche 'Pare-feu' dans Windows, clique sur 'Autoriser une application', et coche 'Privé' et 'Public' pour 'Java(TM) Platform SE binary'." }, { title:"Erreur 'Can't resolve hostname'", solution:"L'adresse IP du serveur est fausse ou ton DNS bloque. Ouvre l'invite de commande (cmd) et tape ipconfig /flushdns." } ], fpsBoost:{ low:"Installe le mod Sodium (sur Fabric) ou OptiFine. Baisse la 'Distance d'affichage' à 6 ou 8 chunks. Mets les graphismes sur 'Rapide'.", mid:"Désactive les nuages, mets les particules sur 'Réduites', désactive la 'Synchronisation verticale' (V-Sync).", high:"Alloue 8 Go de RAM dans le launcher. Utilise le mod Iris avec les shaders 'Complementary Reimagined' bien optimisés." } },
+  { id:2, name:"ROBLOX", subtitle:"", configs:{ low:"Dual Core 1.6 GHz / 4 Go RAM / Carte graphique intégrée", mid:"Intel Core i3 / 8 Go RAM / Nvidia GTX 660", high:"Intel Core i5 / 16 Go RAM / Nvidia GTX 1060" }, problems:[ { title:"Error Code 277 (Déconnexion soudaine)", solution:"Micro-coupure réseau ou cache corrompu. Vide le cache : appuie sur Windows+R, tape %localappdata%, supprime le dossier 'Roblox', et relance le jeu." }, { title:"Error Code 268 (Comportement inattendu)", solution:"L'anti-triche détecte un logiciel suspect. Ferme Cheat Engine, désactive temporairement ton antivirus, ou ferme les logiciels de macro clavier/souris." }, { title:"Écran blanc au lancement", solution:"Clic droit sur l'icône Roblox Player → Propriétés → Compatibilité → Coche 'Exécuter ce programme en mode de compatibilité pour Windows 8' et 'Exécuter en tant qu'administrateur'." }, { title:"Mise à jour bloquée en boucle", solution:"Désinstalle Roblox. Va dans %localappdata% et supprime tout dossier nommé Roblox. Réinstalle depuis le site officiel (pas le Microsoft Store)." } ], fpsBoost:{ low:"Dans le jeu, fais Echap → Paramètres → Mode Graphique 'Manuel' → Baisse la jauge à 1 barre.", mid:"Joue en plein écran réel (F11) et ferme Google Chrome (qui mange la RAM de Roblox).", high:"Roblox bloque les FPS à 60 par défaut. Cherche dans les paramètres l'option 'Framerate Cap' et mets-la sur 144 ou 240." } },
+  { id:3, name:"FORTNITE", subtitle:"", configs:{ low:"Intel Core i3-3225 / 8 Go RAM / Intel HD 4000", mid:"Intel Core i5-7300U / 8 Go RAM / Nvidia GTX 960 / SSD obligatoire", high:"Intel Core i7-8700 / 16 Go RAM / Nvidia RTX 3060" }, problems:[ { title:"Crash 'D3D device being lost'", solution:"Ta carte graphique a surchauffé. Baisse la fréquence avec MSI Afterburner, ou passe de DirectX 12 à DirectX 11." }, { title:"Bâtiments en pâte à modeler", solution:"Ton HDD est trop lent. Déplace Fortnite sur un SSD. Sinon, va dans Epic Games → Fortnite → Options → Coche 'Désactiver la diffusion de textures cosmétiques'." }, { title:"Erreur 'Easy Anti-Cheat'", solution:"Va dans FortniteGame\\Binaries\\Win64\\EasyAntiCheat, lance EasyAntiCheat_Setup.exe et clique sur 'Service de réparation'." }, { title:"Lags à l'atterrissage du bus", solution:"Désactive l'option 'Téléchargement automatique des textures haute résolution' dans le launcher Epic Games." } ], fpsBoost:{ low:"Utilise le 'Mode Performance' dans les options de rendu. Mets la 'Résolution 3D' à 70%.", mid:"Joue en DirectX 11. Mets les textures sur 'Moyen' mais les Ombres, Reflets et Post-traitement sur 'Désactivé'.", high:"Joue en DirectX 12. Active le 'DLSS' sur Qualité ou le 'TSR' sur Élevé, désactive le Ray Tracing (Lumen) pour garder 144+ FPS." } },
+  { id:4, name:"LEAGUE OF LEGENDS", subtitle:"", configs:{ low:"Intel Core i3-530 / 4 Go RAM / Intel HD 4600", mid:"Intel Core i5-3300 / 8 Go RAM / Nvidia GTX 560", high:"Intel Core i5 récent / 16 Go RAM / Nvidia GTX 1060" }, problems:[ { title:"Vanguard Erreur VAN 84/128/68", solution:"Le nouvel anti-triche bloque. Redémarre ton PC. Si ça persiste, désinstalle Riot Vanguard depuis Windows, lance LoL, et laisse le jeu réinstaller Vanguard proprement." }, { title:"Écran noir après sélection", solution:"Appuie sur Alt+Tab, ouvre le Gestionnaire des tâches, trouve 'League of Legends (TM) Client' et fais 'Fin de tâche'. Le bouton 'Se reconnecter' apparaîtra." }, { title:"'Reconnexion en cours...' infini", solution:"Va dans les paramètres réseau de Windows → Modifier les options de l'adaptateur → Propriétés → Décoche 'Protocole Internet version 6 (TCP/IPv6)'." }, { title:"Client super lent avant partie", solution:"Ferme tous les onglets du client LoL (surtout la boutique). Désactive l'option 'Fermer le client lors d'une partie' pour économiser la RAM." } ], fpsBoost:{ low:"Mets tous les paramètres graphiques au minimum. Désactive les Ombres et l'Antialiasing. Ferme Discord et Chrome.", mid:"Garde les Ombres sur Moyen mais désactive les Effets de personnage (pour ne voir que TES compétences).", high:"LoL est très bien optimisé. Tu peux mettre tout en Ultra sans problème. Plafonne les FPS à 144 ou 240 selon ton écran." } },
+  { id:5, name:"VALORANT", subtitle:"", configs:{ low:"Intel Core i3-370M / 4 Go RAM / Intel HD 3000", mid:"Intel Core i5-4460 / 8 Go RAM / Nvidia GTX 1050", high:"Intel Core i7 / 16 Go RAM / Nvidia GTX 1660" }, problems:[ { title:"Vanguard Erreur VAN 152/1067", solution:"Vanguard est bloqué par un autre logiciel ou pilote. Redémarre le PC. Si ça persiste, désinstalle Vanguard via Panneau de configuration, puis relance Valorant." }, { title:"Crash au lancement 'VAN 9001'", solution:"Désactive le Secure Boot dans le BIOS (Démarrage sécurisé). Riot Vanguard fonctionne mieux avec Secure Boot désactivé sur certains PC." }, { title:"FPS qui chutent à 30 après 5min", solution:"C'est la surchauffe CPU. Nettoie ton PC de la poussière ou change la pâte thermique. Active aussi le plafonnement des FPS à 144 pour stabiliser la charge." }, { title:"Micro-freezes toutes les 10sec", solution:"Désactive le Xbox Game Bar (Barre de jeu Xbox) dans les paramètres Windows → Jeux → Coche 'Désactivé'." } ], fpsBoost:{ low:"Mets tous les paramètres graphiques au minimum. Active 'Multithreading Rendering' et désactive complètement les Ombres et l'Antialiasing.", mid:"Garde les Textures sur Moyen, mais désactive Bloom, Distorsion et Vignettage. Ces effets sont jolis mais inutiles en compétitif.", high:"Le jeu est ultra-optimisé. Mets tout en Élevé sauf les Ombres (Moyen suffit). Limite les FPS à 300 dans les paramètres pour éviter la surchauffe inutile." } },
+  { id:6, name:"CS2", subtitle:"Counter-Strike 2", configs:{ low:"Intel Core i5-7600K / 8 Go RAM / Nvidia GTX 1060", mid:"Intel Core i7-9700K / 16 Go RAM / Nvidia RTX 2060", high:"AMD Ryzen 7 7800X3D / 32 Go RAM / Nvidia RTX 4070" }, problems:[ { title:"Crash 'Engine Error' au lancement", solution:"Va dans Steam → CS2 → Propriétés → Fichiers locaux → Vérifier l'intégrité des fichiers." }, { title:"FPS bloqués à 60", solution:"C'est le V-Sync de Windows. Va dans Paramètres Windows → Affichage → Graphiques → Désactive 'Synchronisation verticale forcée'." }, { title:"Erreur 'VAC was unable to verify'", solution:"Ouvre Steam → Paramètres → Téléchargements → Vide le cache de téléchargement. Puis redémarre Steam et ton PC." }, { title:"Input Lag (Retard de souris) énorme", solution:"Désactive NVIDIA Reflex dans les options vidéo du jeu si tu n'as pas une carte RTX récente." } ], fpsBoost:{ low:"Mets les Shaders et Particules sur Faible. Désactive MSAA et active FSR 2.0.", mid:"Mets la Qualité globale sur Moyen. Désactive complètement les Ombres.", high:"Active NVIDIA Reflex sur 'Activé + Boost'. Désactive V-Sync et Motion Blur. Limite les FPS à 400." } },
+  { id:7, name:"APEX LEGENDS", subtitle:"", configs:{ low:"Intel Core i3-6300 / 8 Go RAM / Nvidia GTX 960", mid:"Intel Core i5-8400 / 8 Go RAM / Nvidia GTX 1660 / SSD recommandé", high:"Intel Core i7-12700K / 16 Go RAM / Nvidia RTX 3070" }, problems:[ { title:"Crash 'Device Hung' en pleine partie", solution:"Ta carte graphique surchauffe. Baisse la fréquence de ta carte avec MSI Afterburner ou active l'option 'Texture Streaming Budget' sur 'Aucun' ou 'Faible'." }, { title:"Erreur 'DXGI_ERROR_DEVICE_HUNG'", solution:"Désactive les overlays (Steam, Discord, GeForce Experience). Ajoute +fps_max 144 dans les arguments de lancement." }, { title:"Code erreur 'Leaf' ou 'Net'", solution:"Problème serveur EA ou connexion instable. Change les serveurs dans l'écran d'accueil (choisissez un autre Data Center avec un ping <50ms)." }, { title:"Le jeu ne se lance pas (écran noir)", solution:"Désactive l'option 'Origin In-Game Overlay' ou 'EA App Overlay' dans les paramètres du launcher." } ], fpsBoost:{ low:"Mets tous les paramètres sur Désactivé ou Faible. Active 'Adaptive Resolution FPS Target' sur 60 FPS.", mid:"Désactive complètement les Effets d'Impact, les Ombres dynamiques, et le Flou de mouvement.", high:"Joue en DLSS Qualité ou FSR 2.0. Désactive V-Sync et limite manuellement les FPS à 190." } },
+  { id:8, name:"CALL OF DUTY", subtitle:"Warzone / MW3", configs:{ low:"Intel Core i5-6600K / 8 Go RAM / Nvidia GTX 1650 / SSD obligatoire", mid:"Intel Core i7-8700K / 16 Go RAM / Nvidia RTX 2060 / SSD", high:"Intel Core i9-12900K / 32 Go RAM / Nvidia RTX 4070" }, problems:[ { title:"Dev Error 6068 ou 6065", solution:"Réinitialise les paramètres graphiques du jeu. Baisse les Textures et désactive le Ray Tracing. Mets à jour tes pilotes GPU avec DDU." }, { title:"Erreur 'DirectX encountered an unrecoverable error'", solution:"Va dans Battle.net → CoD → Options → Scan and Repair. Si ça persiste, joue en DirectX 11 au lieu de DirectX 12." }, { title:"Crash 'Memory Error 13-71'", solution:"Ton PC manque de RAM ou de VRAM. Ferme Chrome et Discord. Baisse 'Qualité des Textures' sur Normal ou Faible." }, { title:"FPS bloqués à 60 alors que tu as un bon PC", solution:"Va dans Battle.net → CoD → Paramètres → Options du jeu → Ajoute -fullscreen dans les arguments." } ], fpsBoost:{ low:"Active NVIDIA DLSS Performance ou AMD FSR 2.0 Performance. Mets tout sur Faible sauf les Textures.", mid:"Joue en DLSS Balancé. Désactive les Ombres dynamiques et le Motion Blur.", high:"Active DLSS Qualité et NVIDIA Reflex. Désactive V-Sync. Si tu joues en 1440p ou 4K, active le Frame Generation." } },
+  { id:9, name:"FIFA / EA SPORTS FC", subtitle:"FC 25", configs:{ low:"Intel Core i5-6600K / 8 Go RAM / Nvidia GTX 1050 Ti", mid:"Intel Core i7-8700 / 12 Go RAM / Nvidia GTX 1660", high:"Intel Core i9-10900 / 16 Go RAM / Nvidia RTX 3060" }, problems:[ { title:"Erreur 'Unable to connect to EA Servers'", solution:"Ferme complètement EA App. Va dans le Gestionnaire des tâches et tue tous les processus EA. Relance EA App en tant qu'administrateur." }, { title:"Le jeu freeze pendant les matchs en ligne", solution:"Désactive l'option 'EA Connect' dans les paramètres EA App. Change aussi ton DNS pour utiliser Google DNS (8.8.8.8 et 8.8.4.4)." }, { title:"Graphismes qui stuttent même avec un bon PC", solution:"C'est un bug connu du moteur Frostbite. Va dans les options vidéo et active 'Mode Fenêtre sans bordure'." }, { title:"Problème de manette non détectée", solution:"Désactive Steam Input dans Steam → Paramètres → Contrôleur → Désactive 'Support de la manette Xbox'." } ], fpsBoost:{ low:"Mets le préréglage graphique sur 'Faible' ou 'Moyen'. Désactive l'Antialiasing et baisse la qualité des textures.", mid:"Désactive le Motion Blur et baisse la qualité des reflets. Active V-Sync pour éviter le screen tearing.", high:"Tu peux mettre tout en Ultra. Limite les FPS à 144 ou 240 selon ton écran." } },
+  { id:10, name:"GRAND THEFT AUTO V", subtitle:"GTA Online", configs:{ low:"Intel Core i5-3470 / 8 Go RAM / Nvidia GTX 660", mid:"Intel Core i5-8400 / 16 Go RAM / Nvidia GTX 1060", high:"Intel Core i7-10700K / 16 Go RAM / Nvidia RTX 3060" }, problems:[ { title:"Crash 'ERR_GFX_D3D_INIT'", solution:"Problème DirectX. Va dans les paramètres graphiques du jeu → Mode graphique → Passe de DirectX 11 à DirectX 10 ou 10.1." }, { title:"Temps de chargement GTA Online de 10+ minutes", solution:"Désactive les overlays (Steam, Discord, Rockstar). Ajoute -noSocialClub dans les options de lancement Steam." }, { title:"Erreur 'Rockstar Game Services are unavailable'", solution:"Ferme le Rockstar Games Launcher. Va dans %localappdata%\\Rockstar Games\\Social Club et supprime les fichiers temporaires." }, { title:"FPS qui chutent brutalement en ville", solution:"Va dans les paramètres et baisse 'Distance de génération' et 'Variété et densité de la population'." } ], fpsBoost:{ low:"Mets tout sur Normal ou Faible. Baisse impérativement la 'Distance de génération' à 50% et désactive MSAA.", mid:"Désactive les Ombres longues, l'Occlusion ambiante avancée, et le Motion Blur.", high:"Tu peux mettre tout en Très élevé sauf les Ombres sur Élevé. Désactive MSAA et utilise FXAA à la place." } },
+  { id:11, name:"OVERWATCH 2", subtitle:"", configs:{ low:"Intel Core i3 / 6 Go RAM / Nvidia GTX 600 series", mid:"Intel Core i5 / 8 Go RAM / Nvidia GTX 1060", high:"Intel Core i7 / 16 Go RAM / Nvidia RTX 2070" }, problems:[ { title:"Erreur 'Unexpected Server Error'", solution:"Serveurs Blizzard surchargés. Attends 5 minutes et réessaie. Si ça persiste, change de région dans Battle.net." }, { title:"Audio qui crépite (grésillements)", solution:"Va dans les paramètres sonores de Windows → Propriétés → Avancé → Change la fréquence d'échantillonnage sur '16 bits, 48000 Hz'." }, { title:"Input Lag horrible", solution:"Désactive 'Réduire le buffering' dans les options vidéo du jeu. Active aussi NVIDIA Reflex si tu as une RTX." }, { title:"Crash 'Rendering device lost'", solution:"Baisse les paramètres graphiques et désactive le Ray Tracing. Si ça persiste, réinstalle tes pilotes GPU avec DDU." } ], fpsBoost:{ low:"Mets le préréglage graphique sur 'Faible'. Baisse la résolution de rendu à 75%.", mid:"Mets les Textures sur Moyen, désactive les Ombres dynamiques et le Motion Blur.", high:"Le jeu est très bien optimisé. Mets tout en Ultra mais désactive le Motion Blur. Limite les FPS à 240 ou 300." } },
+  { id:12, name:"RUST", subtitle:"", configs:{ low:"Intel Core i7-3770 / 16 Go RAM / Nvidia GTX 670 / SSD obligatoire", mid:"Intel Core i7-8700K / 16 Go RAM / Nvidia GTX 1070 / SSD", high:"Intel Core i9-12900K / 32 Go RAM / Nvidia RTX 3080" }, problems:[ { title:"Textures qui n'apparaissent pas", solution:"Ton disque dur est trop lent. Rust NÉCESSITE un SSD. Si tu es déjà sur SSD, augmente ton fichier de pagination Windows à 16 Go minimum." }, { title:"Crash 'EAC disconnected'", solution:"Easy Anti-Cheat est corrompu. Va dans Steam → Rust → EasyAntiCheat → Lance EasyAntiCheat_Setup.exe → Réparer." }, { title:"FPS catastrophiques même avec un bon PC", solution:"Rust mange énormément de RAM. Ferme Chrome et tous les programmes. Active 'High Quality Upsampling' sur DLSS ou FSR." }, { title:"Impossible de rejoindre un serveur (timeout)", solution:"Choisis des serveurs avec <100ms de ping. Si ça persiste, désactive ton VPN." } ], fpsBoost:{ low:"Active FSR 2 Performance. Mets tous les paramètres au minimum. Baisse la 'Max Gibs' à 0 et la 'Shadow Cascades' à 0.", mid:"Utilise FSR 2 Balancé. Désactive le Depth of Field et le Motion Blur.", high:"Active DLSS Qualité ou FSR Qualité. Garde les Ombres sur 200-300 (pas max). Désactive l'Occlusion ambiante." } },
+  { id:13, name:"THE SIMS 4", subtitle:"", configs:{ low:"Intel Core i3 / 4 Go RAM / Nvidia GTX 650", mid:"Intel Core i5 / 8 Go RAM / Nvidia GTX 1050", high:"Intel Core i7 / 16 Go RAM / Nvidia GTX 1660" }, problems:[ { title:"Crash au lancement ou écran noir", solution:"Désactive l'option 'Jeu en ligne'. Si ça persiste, supprime le dossier 'localthumbcache.package' dans Documents\\Electronic Arts\\The Sims 4." }, { title:"Erreur 'Script call failed'", solution:"Trop de mods ou mods obsolètes. Supprime les mods un par un pour identifier le coupable. Mets-les à jour sur ModTheSims." }, { title:"Sims bloqués (ne peuvent plus bouger)", solution:"Tape 'testingcheats true' puis 'resetsim firstname lastname' dans la console (Ctrl+Shift+C)." }, { title:"Temps de chargement très longs", solution:"Supprime les anciennes sauvegardes inutiles dans Documents\\Electronic Arts\\The Sims 4\\saves." } ], fpsBoost:{ low:"Va dans les options graphiques et mets le Mode Simulation sur 'Faible'. Désactive les Ombres et les reflets.", mid:"Mets le Mode Simulation sur 'Moyen'. Active 'Limiter la fréquence d'images'.", high:"Tu peux mettre tout en Ultra. Le jeu est très bien optimisé sur les PC récents." } },
+  { id:14, name:"PALWORLD", subtitle:"", configs:{ low:"Intel Core i5-8400 / 16 Go RAM / Nvidia GTX 1050", mid:"Intel Core i7-10700 / 16 Go RAM / Nvidia RTX 2060 / SSD", high:"Intel Core i9-12900K / 32 Go RAM / Nvidia RTX 4070" }, problems:[ { title:"Crash 'LowLevelFatalError' au lancement", solution:"Va dans Steam → Palworld → Propriétés → Vérifier l'intégrité. Si ça persiste, supprime le dossier Palworld\\Saved\\Config et relance." }, { title:"FPS bloqués à 30 en multijoueur", solution:"Le serveur limite les FPS. Édite le fichier PalWorldSettings.ini et change 'MaxFPS=30' à 'MaxFPS=144'." }, { title:"Impossible de rejoindre un serveur (timeout)", solution:"Ouvre le port 8211 en UDP et TCP dans ton routeur." }, { title:"Les Pals disparaissent de la base", solution:"Bug connu. Réinitialise ta base en jetant tous les Pals dans la Palbox, puis recharge la zone." } ], fpsBoost:{ low:"Active NVIDIA DLSS Performance ou AMD FSR Performance. Baisse la qualité des Ombres et des Effets sur Faible.", mid:"Utilise DLSS Balancé. Désactive le Motion Blur et le Depth of Field.", high:"Active DLSS Qualité. Mets tout en Élevé sauf les Ombres (Moyen suffit). Désactive V-Sync." } },
+  { id:15, name:"ELDEN RING", subtitle:"", configs:{ low:"Intel Core i5-8400 / 12 Go RAM / Nvidia GTX 1060", mid:"Intel Core i7-8700K / 16 Go RAM / Nvidia GTX 1070", high:"Intel Core i9-10900K / 16 Go RAM / Nvidia RTX 3070" }, problems:[ { title:"Micro-freezes toutes les 5 secondes", solution:"Désactive l'Easy Anti-Cheat en renommant 'start_protected_game.exe' en '.bak'. Lance le jeu via 'eldenring.exe'." }, { title:"FPS bloqués à 60 maximum", solution:"Le jeu est limité à 60 FPS par défaut. Tu peux utiliser le mod 'Elden Ring FPS Unlocker'." }, { title:"Erreur 'Inappropriate activity detected'", solution:"Easy Anti-Cheat a détecté un mod ou un logiciel suspect. Ferme Cheat Engine, MSI Afterburner, et tout overlay." }, { title:"Crash au lancement avec un écran blanc", solution:"Mets à jour tes pilotes graphiques. Si ça persiste, vérifie l'intégrité des fichiers Steam." } ], fpsBoost:{ low:"Mets tout sur Faible sauf les Textures (Moyen). Désactive le Motion Blur et le Depth of Field.", mid:"Mets les Ombres sur Moyen et désactive l'Herbe haute.", high:"Tu peux mettre tout en Maximum mais désactive le Motion Blur. Le jeu reste à 60 FPS max sur PC." } },
+  { id:16, name:"BALDUR'S GATE 3", subtitle:"", configs:{ low:"Intel Core i5-8400 / 8 Go RAM / Nvidia GTX 970", mid:"Intel Core i7-10700K / 16 Go RAM / Nvidia RTX 2060", high:"Intel Core i9-12900K / 32 Go RAM / Nvidia RTX 4070" }, problems:[ { title:"FPS qui chutent en ville (20-30 FPS)", solution:"Va dans les options vidéo et désactive la 'Foule dynamique' (Dynamic Crowds)." }, { title:"Erreur 'Sauvegarde impossible'", solution:"Va dans les options → Jouabilité → Désactive la 'Sauvegarde croisée' (Cross-Save)." }, { title:"Crash aléatoire pendant dialogues", solution:"Coche 'DirectX 11' au lieu de Vulkan. Vulkan est instable sur certaines cartes." }, { title:"Personnages nus après mise à jour", solution:"Tes mods sont obsolètes. Désactive-les, mets à jour le Script Extender." } ], fpsBoost:{ low:"Active FSR 2.2 Performance. Si tu joues sur HDD, active 'Mode Disque Dur lent'.", mid:"Active DLSS Qualité. Baisse les Nuages et le Brouillard sur Faible.", high:"Mets tout en Ultra mais garde les Ombres sur Moyen/Élevé." } },
+  { id:17, name:"CYBERPUNK 2077", subtitle:"Mise à jour 2.0 / Phantom Liberty", configs:{ low:"Intel Core i7-6700 / 16 Go RAM / Nvidia GTX 1060 6 Go", mid:"Intel Core i7-12700 / 16 Go RAM / Nvidia RTX 3060", high:"Intel Core i9-12900 / 24 Go RAM / Nvidia RTX 4080" }, problems:[ { title:"Route disparaît, bâtiments invisibles en voiture", solution:"Ton HDD ne charge pas assez vite. Tu DOIS installer sur un SSD NVMe M.2." }, { title:"Erreur 'Flatlined' au démarrage", solution:"Si tu as des mods (Cyber Engine Tweaks, RED4ext), supprime-les. Sinon, réinstalle les pilotes avec DDU." }, { title:"Son qui crépite pendant fusillades", solution:"Clic droit sur l'icône son Windows → Paramètres → Propriétés casque → Avancé → '24 bits, 48000 Hz'." }, { title:"Arbres qui clignotent à travers les murs", solution:"Met à jour tes pilotes Nvidia." } ], fpsBoost:{ low:"Utilise FSR 2.1 ou XeSS. Baisse la 'Densité de la foule' sur Faible.", mid:"Baisse 'Reflets dans l'espace de l'écran' (SSR) sur Faible ou Désactivé. Tu gagneras 20-30 FPS.", high:"Active le 'Ray Reconstruction' et 'Génération d'images' (DLSS 3.0) pour profiter du Path Tracing." } },
+  { id:18, name:"GENSHIN IMPACT", subtitle:"", configs:{ low:"Intel Core i3 / 8 Go RAM / Nvidia GT 1030", mid:"Intel Core i5 / 8 Go RAM / Nvidia GTX 1060", high:"Intel Core i7 / 16 Go RAM / Nvidia RTX 2060" }, problems:[ { title:"Lanceur bloqué sur 'Vérification' à 99%", solution:"Ouvre cmd en admin, tape ipconfig /flushdns et relance." }, { title:"Erreur 'Code 31-4302' au lancement", solution:"Ouvre HoYoPlay → 3 traits → Paramètres → Réparer → 'Vérifier l'intégrité'." }, { title:"Micro-saccades en tournant la caméra", solution:"Joue à la manette en filaire (USB) au lieu du Bluetooth." }, { title:"Ping élevé (150ms+) rouge", solution:"Tu es sur le mauvais serveur. Joue sur 'Europe'. Attention : changer de serveur réinitialise ta progression." } ], fpsBoost:{ low:"Baisse la 'Résolution de rendu' de 1.0 à 0.8. Désactive le Motion Blur.", mid:"Règle les Ombres sur Faible et désactive le Brouillard Volumétrique.", high:"Le jeu est bloqué à 60 FPS sur PC. Ne télécharge AUCUN logiciel pour débloquer les FPS, tu risques un ban." } },
+  { id:19, name:"WORLD OF WARCRAFT", subtitle:"The War Within", configs:{ low:"Intel Core i5-7600 / 8 Go RAM / Nvidia GTX 900 / SSD requis", mid:"Intel Core i7-10700K / 16 Go RAM / Nvidia RTX 2060", high:"AMD Ryzen 7 7800X3D / 32 Go RAM / Nvidia RTX 3070" }, problems:[ { title:"Chute FPS de 100 à 20 en capitale", solution:"Ce sont tes AddOns. Mets-les à jour avec CurseForge, ou désactive TradeSkillMaster (TSM) quand tu raids." }, { title:"Erreur #132 (0x85100084) Fatal Exception", solution:"Va dans _retail_, renomme les dossiers Cache, Interface, WTF en ajoutant 'Old'. Relance le jeu." }, { title:"Déconnexion WOW51900319", solution:"Va sur Battle.net → Service de personnage bloqué (Unstuck tool)." }, { title:"Temps de chargement infinis (70-100%)", solution:"Supprime le dossier Cache. Vérifie que WoW n'est pas sur un HDD." } ], fpsBoost:{ low:"Va dans Raid et Champs de bataille → Mets la jauge sur 2-3. Règle 'Densité des sorts' sur 'Essentielle'.", mid:"Mets 'Distance de vue' et 'Détails environnement' sur 7 max.", high:"Désactive 'Ray Traced Shadows'. Active FidelityFX ou 'Rendu ciblé' (Target FPS)." } }
+];
+
+// ─────────────────────────────────────────────
+//  NAVIGATION
+// ─────────────────────────────────────────────
+let selectedGame = null;
+
+function showPage(page) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(page + 'Page').classList.add('active');
+    if (page === 'games') renderGames();
+}
+
+function showTab(tab, e) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    if(e && e.currentTarget) e.currentTarget.classList.add('active');
+    document.getElementById(tab + 'Tab').classList.add('active');
+}
+
+// ─────────────────────────────────────────────
+//  RENDER GAMES
+// ─────────────────────────────────────────────
+function renderGames(list) {
+    const data = list || gamesData;
+    const grid = document.getElementById('gamesGrid');
+    grid.innerHTML = data.map(game => `
+        <button class="game-card" onclick="showGameDetails(${game.id})">
+            <div class="game-card-image">
+                <img src="${getGameImage(game.id)}" alt="${game.name}" onerror="this.src='https://placehold.co/600x400/1e293b/22d3ee?text='+encodeURIComponent(this.alt)">
+            </div>
+            <div class="game-card-content">
+                <h3 class="game-card-title">${game.name}</h3>
+                ${game.subtitle ? `<p class="game-card-subtitle">${game.subtitle}</p>` : ''}
+            </div>
+        </button>
+    `).join('');
+}
+
+function filterGames() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    renderGames(gamesData.filter(g => g.name.toLowerCase().includes(q) || g.subtitle.toLowerCase().includes(q)));
+}
+
+// ─────────────────────────────────────────────
+//  RENDER DETAILS
+// ─────────────────────────────────────────────
+function showGameDetails(id) {
+    selectedGame = gamesData.find(g => g.id === id);
+    if (!selectedGame) return;
+    document.getElementById('gameTitle').textContent = selectedGame.name;
+    document.getElementById('gameSubtitle').textContent = selectedGame.subtitle || '';
+    renderProblems(); renderConfigs(); renderFps();
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    document.querySelectorAll('.tab')[0].classList.add('active');
+    document.getElementById('problemsTab').classList.add('active');
+    showPage('details');
+}
+
+function renderProblems() {
+    const t = i18n[currentLang];
+    document.getElementById('problemsTab').innerHTML = `
+        <div class="section-header">
+            <svg class="icon icon-xlarge" viewBox="0 0 24 24" fill="none" stroke="#22d3ee"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <h3 class="section-title">${t.sectionProblems}</h3>
+        </div>
+        ${selectedGame.problems.map(p => `
+            <div class="problem-card">
+                <div class="card-content">
+                    <div class="card-icon icon-red"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#f87171"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+                    <div class="card-text">
+                        <h4 class="card-title" style="color:#f87171">${p.title}</h4>
+                        <div class="solution-box">
+                            <svg class="solution-icon icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                            <p class="solution-text">${p.solution}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>`).join('')}`;
+}
+
+function renderConfigs() {
+    const t = i18n[currentLang];
+    const configs = [
+        { level: t.cfgLow, config: selectedGame.configs.low, color:'yellow', iconPath:'<rect x="4" y="4" width="16" height="16" rx="2" ry="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/>', clrHex:'#facc15', cls:'' },
+        { level: t.cfgMid, config: selectedGame.configs.mid, color:'blue', iconPath:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>', clrHex:'#3b82f6', cls:'blue-card' },
+        { level: t.cfgHigh, config: selectedGame.configs.high, color:'purple', iconPath:'<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>', clrHex:'#a855f7', cls:'purple-card' }
+    ];
+    document.getElementById('configsTab').innerHTML = `
+        <div class="section-header">
+            <svg class="icon icon-xlarge" viewBox="0 0 24 24" fill="none" stroke="#22d3ee"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            <h3 class="section-title">${t.sectionConfigs}</h3>
+        </div>
+        ${configs.map(c => `
+            <div class="config-card ${c.cls}">
+                <div class="card-content">
+                    <div class="card-icon config-icon icon-${c.color}"><svg class="icon icon-xlarge" viewBox="0 0 24 24" fill="none" stroke="${c.clrHex}">${c.iconPath}</svg></div>
+                    <div class="card-text">
+                        <h4 class="card-title" style="color:${c.clrHex}">${c.level}</h4>
+                        <p class="solution-text" style="background:rgba(2,6,23,0.4);padding:20px;border-radius:12px;border:1px solid #1e293b">${c.config}</p>
+                    </div>
+                </div>
+            </div>`).join('')}`;
+}
+
+function renderFps() {
+    const t = i18n[currentLang];
+    const fps = [
+        { level: t.fpsLow, tips: selectedGame.fpsBoost.low, cls: '' },
+        { level: t.fpsMid, tips: selectedGame.fpsBoost.mid, cls: 'blue-fps' },
+        { level: t.fpsHigh, tips: selectedGame.fpsBoost.high, cls: 'purple-fps' }
+    ];
+    document.getElementById('fpsTab').innerHTML = `
+        <div class="section-header">
+            <svg class="icon icon-xlarge" viewBox="0 0 24 24" fill="none" stroke="#22d3ee"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <h3 class="section-title">${t.sectionFps}</h3>
+        </div>
+        ${fps.map(f => `
+            <div class="fps-card ${f.cls}">
+                <div class="card-content">
+                    <div class="card-icon fps-icon-box"><svg class="icon icon-large" viewBox="0 0 24 24" fill="none" stroke="white" style="filter:drop-shadow(0 0 8px rgba(255,255,255,0.8))"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+                    <div class="card-text">
+                        <h4 class="card-title fps-title">${f.level}</h4>
+                        <p class="fps-text">${f.tips}</p>
+                    </div>
+                </div>
+            </div>`).join('')}`;
+}
+
+// ─────────────────────────────────────────────
+//  MODALS
+// ─────────────────────────────────────────────
+function openModal(name) {
+    document.getElementById('modal' + name.charAt(0).toUpperCase() + name.slice(1)).classList.add('active');
+}
+function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+function closeModalOutside(e, id) { if (e.target === document.getElementById(id)) closeModal(id); }
+
+function submitContact() {
+    const name = document.getElementById('contactName').value.trim();
+    const email = document.getElementById('contactEmail').value.trim();
+    const msg = document.getElementById('contactMessage').value.trim();
+    const sm = document.getElementById('successMsg');
+
+    if (!name || !email || !msg) return;
+
+    // إرسال البيانات إلى موقع Web3Forms
+    fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+            access_key: '264a2cc1-8c7f-403b-9f3d-347fe94d8a2d',
+            name: name,
+            email: email,
+            message: msg
+        })
+    })
+    .then(response => {
+        if (response.ok) {
+            // كود إظهار رسالة النجاح الخاص بك
+            sm.textContent = i18n[currentLang].successMsg;
+            sm.style.display = 'block';
+            
+            // تفريغ الخانات بعد الإرسال
+            document.getElementById('contactName').value = '';
+            document.getElementById('contactEmail').value = '';
+            document.getElementById('contactMessage').value = '';
+            
+            setTimeout(() => { sm.style.display = 'none'; }, 4000);
+        }
+    })
+    .catch(error => console.error('Error:', error));
+}
+// Init
+document.addEventListener('DOMContentLoaded', () => {
+    renderGames();
+    document.getElementById('searchInput').placeholder = i18n[currentLang].searchPlaceholder;
+});
+</script>
+</body>
+</html>
